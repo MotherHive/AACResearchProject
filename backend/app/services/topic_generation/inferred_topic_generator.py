@@ -28,18 +28,11 @@ class InferredTopicGenerator:
             show_progress_bar=False,
         )
 
-    def generate(
-        self,
-        turns,
-        clue: str,
-        excluded_topics: Iterable[str] = (),
-    ) -> list[str]:
+
+    def generate(self, turns, clue: str, excluded_topics: Iterable[str] = ()) -> list[str]:
         prefix = clue.strip().casefold()
         conversation = "\n".join(turn.text for turn in turns)
         excluded = {topic.strip().casefold() for topic in excluded_topics}
-
-        if not prefix or not conversation.strip():
-            return []
 
         matching_indices = [
             index
@@ -52,7 +45,7 @@ class InferredTopicGenerator:
             return []
 
         conversation_vector = self.model.encode(
-            conversation,
+            conversation.strip() or "Start an everyday conversation.",
             normalize_embeddings=True,
             convert_to_tensor=True,
             show_progress_bar=False,

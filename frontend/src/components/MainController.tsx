@@ -64,10 +64,6 @@ export default function MainController() {
             return;
         }
 
-        if (conversationRevision === 0 && selectedTopics.length === 0 && !selectedIntent) {
-            return;
-        }
-
         let current = true;
 
         generateResponseOptions(

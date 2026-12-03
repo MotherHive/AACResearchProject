@@ -15,52 +15,50 @@ INTENT_DEFINITIONS = {
             "ask_confirmation": "Ask whether something is correct.",
         },
     ),
-    "action": IntentDefinition(
-        description="Communicate about an action someone may take.",
+    "request": IntentDefinition(
+        description="Ask for something you want, help, or permission.",
         specifics={
-            "request": "Ask the partner to provide, allow, or do something.",
-            "suggest": "Propose an action someone other than the user should do.",
-            "offer": "Offer to provide or do something.",
+            "item": "Ask to have something for yourself.",
+            "help": "Ask for help with something.",
+            "permission": "Ask to do or join something.",
+        },
+    ),
+    "offer": IntentDefinition(
+        description="Offer to provide, share, or do something for the partner.",
+        specifics={
+            "share": "Offer to share something.",
+            "help": "Offer to help with something.",
+            "join": "Offer to join the partner in an activity.",
         },
     ),
 
     "feedback": IntentDefinition(
-        description="Provide agreement/disagreement.",
+        description="Express agreement, disagreement, or uncertainty.",
         specifics={
-            "agree": "State agreement",
-            "disagree": "State disagreement",
-            "unsure": "State unsurity",
+            "agree": "Agree with what was said.",
+            "disagree": "Disagree with what was said.",
+            "unsure": "Express uncertainty about what was said.",
         },
     ),
 
     "fix": IntentDefinition(
         description="Repair or clarify a conversational element.",
         specifics={
-            "clarify": "Ensure understanding",
-            "fix": "Fix a misunderstanding",
-            "repeat": "Ask to say again",
+            "clarify": "Ask what something means.",
+            "correct": "Correct a misunderstanding.",
+            "repeat": "Ask the partner to say something again.",
         },
     ),
 
     "inform": IntentDefinition(
         description="Tell the partner about something or introduce a topic.",
         specifics={
-            "agree": "State agreement",
-            "disagree": "State disagreement",
-            "unsure": "State unsurity",
+            "answer": "Answer the partner's question.",
+            "share": "Share information or introduce a topic.",
+            "update": "Give the latest information about something already discussed.",
         },
     ),
 
-    "emotion": IntentDefinition(
-        description="Express a feeling about something.",
-        specifics={
-            "agree": "State agreement",
-            "disagree": "State disagreement",
-            "unsure": "State unsurity",
-        },
-    )
-    # 
-    #
 }
 
 

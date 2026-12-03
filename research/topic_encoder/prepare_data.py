@@ -65,7 +65,13 @@ def load_conversations(split):
     return contents.splitlines()
 
 
-def save_examples(conversations, output_path):
+def normalize_context(context):
+    return " ".join(context.replace("’", "'").casefold().split())
+
+
+def save_examples(conversations, output_path, excluded_contexts=()):
+    contexts = set()
+    skipped = 0
     with output_path.open("w", encoding="utf-8") as output:
         for conversation_id, conversation in enumerate(conversations):
             turns = []
@@ -83,17 +89,27 @@ def save_examples(conversations, output_path):
                 if not topics:
                     continue
 
+                context = "\n".join(turns[:reply_index])
+                normalized_context = normalize_context(context)
+                # Keep training data out of validation; preserve original IDs.
+                if normalized_context in excluded_contexts:
+                    skipped += 1
+                    continue
+
                 example = {
                     "id": f"{conversation_id}_{reply_index}",
                     "conversation_id": conversation_id,
                     "turn_index": reply_index,
-                    "context": "\n".join(turns[:reply_index]),
+                    "context": context,
                     "reply": reply,
                     "candidates": topics,
                 }
                 output.write(json.dumps(example) + "\n")
+                contexts.add(normalized_context)
 
     print("Saved examples to:", output_path)
+    print("Skipped overlapping contexts:", skipped)
+    return contexts
 
 
 
@@ -120,8 +136,8 @@ def main():
 
     validation_path = PROJECT_FOLDER / "data" / "validation_examples.jsonl"
 
-    save_examples(conversations, output_path)
-    save_examples(validation_conversations, validation_path)
+    training_contexts = save_examples(conversations, output_path)
+    save_examples(validation_conversations, validation_path, training_contexts)
     save_topics()
 
 
