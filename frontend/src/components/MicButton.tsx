@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import type { RefObject } from "react";
 import { recordPCM } from "record-pcm";
 import type { StreamingTranscriber } from "assemblyai/streaming";
 import { connectAssemblyAI } from "../services/assemblyaiStreaming";
@@ -7,6 +8,7 @@ type Status = "idle" | "connecting" | "recording" | "stopping";
 
 type MicButtonProps = {
     onFinalTranscript: (text: string) => void;
+    mutedRef: RefObject<boolean>;
 }
 
 export default function MicButton(props: MicButtonProps) {
@@ -52,6 +54,7 @@ export default function MicButton(props: MicButtonProps) {
                     const transcriber = transcriberRef.current;
 
                     if (transcriber) {
+                        if (props.mutedRef.current) { pcm.fill(0); }
                         transcriber.sendAudio(pcm.buffer);
                     } 
                 },

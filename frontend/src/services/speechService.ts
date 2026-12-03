@@ -12,6 +12,13 @@ export async function speak(text: string): Promise<void> {
     const audioUrl = URL.createObjectURL(await response.blob());
     const audio = new Audio(audioUrl);
 
-    audio.addEventListener("ended", () => URL.revokeObjectURL(audioUrl));
-    await audio.play();
+    try {
+        await new Promise<void>((resolve, reject) => {
+            audio.onended = () => resolve();
+            audio.onerror = () => reject(new Error("Could not play speech"));
+            audio.play().catch(reject);
+        });
+    } finally {
+        URL.revokeObjectURL(audioUrl);
+    }
 }

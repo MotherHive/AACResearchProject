@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import TopicTicker from './TopicTicker';
 import MicButton from './MicButton';
 import { createConversation, createTurn, generateResponseOptions, generateTopics} from '../services/conversationService';
@@ -16,6 +16,7 @@ export default function MainController() {
     const [topicClue, setTopicClue] = useState<string>("")
     const [conversationRevision, setConversationRevision] = useState(0);
     const [conversationId, setConversationId] = useState<string | null>(null);
+    const isSpeakingRef = useRef(false);
 
     useEffect(() => {
         createConversation()
@@ -108,21 +109,26 @@ export default function MainController() {
     }
 
     async function onResponseSelect(response: string) {
-        if (!conversationId) {
+        if (!conversationId || isSpeakingRef.current) {
             return;
         }
 
-        await createTurn(conversationId, "user", response);
-        await speak(response);
-        setConversationRevision((revision) => revision + 1);
-        setSelectedTopics([]);
-        setSelectedIntent(null);
-        setResponses([]);
+        isSpeakingRef.current = true;
+        try {
+            await createTurn(conversationId, "user", response);
+            await speak(response);
+            setConversationRevision((revision) => revision + 1);
+            setSelectedTopics([]);
+            setSelectedIntent(null);
+            setResponses([]);
+        } finally {
+            setTimeout(() => { isSpeakingRef.current = false; }, 300);
+        }
     }
 
     return (
         <main>
-            {conversationId ? (<MicButton onFinalTranscript={onFinalTranscript}/>) : (<p>Starting the conversation...</p>)}
+            {conversationId ? (<MicButton onFinalTranscript={onFinalTranscript} mutedRef={isSpeakingRef}/>) : (<p>Starting the conversation...</p>)}
             <ResponsePanel
                 responses={responses}
                 onSelect={onResponseSelect}
